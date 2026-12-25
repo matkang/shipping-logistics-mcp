@@ -1,0 +1,10 @@
+{
+  "name": "shipping-logistics-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Remote MCP server for carrier tracking detection, postal code validation, dimensional weight, customs de minimis, HS chapters and Incoterms 2020.",
+  "scripts": {
+    "test": "node --test tests/mcp.test.mjs"
+  }
+}

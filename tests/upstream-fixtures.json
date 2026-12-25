@@ -1,0 +1,2098 @@
+{
+ "GET /health": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "status": "ok",
+    "service": "Global Shipping, Carrier Tracking, Postal Code & Customs Intelligence API",
+    "version": "1.0.0",
+    "datasets": {
+     "postal_code_countries": 182,
+     "de_minimis_countries": 57,
+     "hs_chapters": 97,
+     "hs_sections": 21,
+     "incoterms_2020_rules": 11,
+     "upu_s10_issuing_countries": 191,
+     "dim_weight_carriers": 5
+    },
+    "endpoints": [
+     "GET /health",
+     "GET /v1/carrier/detect?tracking=1Z5R89390357567127",
+     "GET /v1/postal/validate?code=06236&country=KR",
+     "POST /v1/shipping/dim-weight",
+     "GET /v1/customs/de-minimis?country=KR",
+     "GET /v1/customs/hs-chapter?code=85",
+     "GET /v1/incoterms?code=DAP"
+    ]
+   },
+   "processing_ms": 0.196
+  }
+ },
+ "GET /v1/carrier/detect?tracking=1Z5R89390357567127": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "input": "1Z5R89390357567127",
+    "normalized": "1Z5R89390357567127",
+    "candidate_count": 1,
+    "best_match": {
+     "carrier": "UPS",
+     "carrier_code": "ups",
+     "confidence": "high",
+     "checksum_valid": true
+    },
+    "candidates": [
+     {
+      "carrier": "UPS",
+      "carrier_code": "ups",
+      "service": "UPS Ground",
+      "format": "UPS 1Z (18 characters)",
+      "confidence": "high",
+      "checksum_valid": true,
+      "checksum_algorithm": "UPS Mod-10 (letters converted as (ASCII-3) mod 10; alternating weights 1,2)",
+      "tracking_url": "https://www.ups.com/track?tracknum=1Z5R89390357567127",
+      "details": {
+       "shipper_account": "5R8939",
+       "service_code": "03",
+       "package_id": "5756712",
+       "check_digit": "7"
+      }
+     }
+    ],
+    "disclaimer": "Detection is based on number format and check digits only; it does not confirm that a shipment exists. 'medium' candidates are format matches without a verified check digit or with a failed check digit."
+   },
+   "processing_ms": 0.792
+  }
+ },
+ "GET /v1/carrier/detect?tracking=RR123456789KR": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "input": "RR123456789KR",
+    "normalized": "RR123456789KR",
+    "candidate_count": 1,
+    "best_match": {
+     "carrier": "Korea Post",
+     "carrier_code": "upu_s10",
+     "confidence": "medium",
+     "checksum_valid": false
+    },
+    "candidates": [
+     {
+      "carrier": "Korea Post",
+      "carrier_code": "upu_s10",
+      "service": "Registered letter post",
+      "format": "UPU S10 (2 letters + 9 digits + 2-letter ISO country code)",
+      "confidence": "medium",
+      "checksum_valid": false,
+      "checksum_algorithm": "UPU S10 weighted Mod-11 (weights 8,6,4,2,3,5,9,7; remainder 0 -> 5, remainder 1 -> 0)",
+      "tracking_url": "https://t.17track.net/en#nums=RR123456789KR",
+      "details": {
+       "service_indicator": "RR",
+       "serial_number": "12345678",
+       "check_digit": "9",
+       "expected_check_digit": "5",
+       "origin_country_code": "KR",
+       "origin_country": "Korea (Rep.)",
+       "origin_country_recognized": true
+      },
+      "note": "Format matches UPU S10 but the check digit is invalid."
+     }
+    ],
+    "disclaimer": "Detection is based on number format and check digits only; it does not confirm that a shipment exists. 'medium' candidates are format matches without a verified check digit or with a failed check digit."
+   },
+   "processing_ms": 0.238
+  }
+ },
+ "GET /v1/postal/validate?code=06236&country=KR": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "input": "06236",
+    "country_code": "KR",
+    "country": "South Korea",
+    "valid": true,
+    "normalized": "06236",
+    "format_examples": [
+     "03051"
+    ],
+    "pattern": "\\d{5}",
+    "geographic": {
+     "prefix2": "06",
+     "region_ko": "서울특별시",
+     "region": "Seoul"
+    },
+    "notes": [
+     "Region mapping follows the 5-digit 국가기초구역번호 (national basic zone number) prefix ranges."
+    ]
+   },
+   "processing_ms": 0.671
+  }
+ },
+ "GET /v1/postal/validate?code=ABCDE&country=US": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "input": "ABCDE",
+    "country_code": "US",
+    "country": "United States",
+    "valid": false,
+    "normalized": "ABCDE",
+    "format_examples": [
+     "95014",
+     "22162-1010"
+    ],
+    "pattern": "(\\d{5})(?:[ \\-](\\d{4}))?"
+   },
+   "processing_ms": 0.104
+  }
+ },
+ "GET /v1/postal/validate?code=SW1A%201AA&country=GB": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "input": "SW1A 1AA",
+    "country_code": "GB",
+    "country": "United Kingdom",
+    "valid": true,
+    "normalized": "SW1A 1AA",
+    "format_examples": [
+     "EC1Y 8SY",
+     "GIR 0AA",
+     "M2 5BQ",
+     "M34 4AB"
+    ],
+    "pattern": "GIR ?0AA|(?:(?:AB|AL|B|BA|BB|BD|BF|BH|BL|BN|BR|BS|BT|BX|CA|CB|CF|CH|CM|CO|CR|CT|CV|CW|DA|DD|DE|DG|DH|DL|DN|DT|DY|E|EC|EH|EN|EX|FK|FY|G|GL|GY|GU|HA|HD|HG|HP|HR|HS|HU|HX|IG|IM|IP|IV|JE|KA|KT|KW|KY|L|LA|LD|LE|LL|LN|LS|LU|M|ME|MK|ML|N|NE|NG|NN|NP|NR|NW|OL|OX|PA|PE|PH|PL|PO|PR|RG|RH|RM|S|SA|SE|SG|SK|SL|SM|SN|SO|SP|SR|SS|ST|SW|SY|TA|TD|TF|TN|TQ|TR|TS|TW|UB|W|WA|WC|WD|WF|WN|WR|WS|WV|YO|ZE)(?:\\d[\\dA-Z]? ?\\d[ABD-HJLN-UW-Z]{2}))|BFPO ?\\d{1,4}",
+    "geographic": {
+     "outward_code": "SW1A",
+     "inward_code": "1AA",
+     "postcode_area": "SW",
+     "sector": "SW1A 1"
+    }
+   },
+   "processing_ms": 0.403
+  }
+ },
+ "GET /v1/postal/validate?code=1234&country=ZZ": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": {
+    "code": "COUNTRY_NOT_SUPPORTED",
+    "message": "No postal-code format is registered for country 'ZZ'. The country may not use postal codes."
+   },
+   "processing_ms": 0.064
+  }
+ },
+ "POST /v1/shipping/dim-weight {\"length\":50,\"width\":40,\"height\":30,\"weight\":5}": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "dimensions": {
+     "length": 50,
+     "width": 40,
+     "height": 30,
+     "unit": "cm"
+    },
+    "dimensions_cm": {
+     "length": 50,
+     "width": 40,
+     "height": 30
+    },
+    "dimensions_in": {
+     "length": 19.685,
+     "width": 15.748,
+     "height": 11.811
+    },
+    "actual_weight": {
+     "value": 5,
+     "unit": "kg"
+    },
+    "volume_cm3": 60000,
+    "volume_in3": 3661.425,
+    "longest_side_in": 19.685,
+    "girth_in": 55.118,
+    "length_plus_girth_in": 74.803,
+    "girth_cm": 140,
+    "length_plus_girth_cm": 190,
+    "results": [
+     {
+      "carrier": "UPS",
+      "carrier_code": "ups",
+      "divisor": 5000,
+      "divisor_unit": "cm³/kg",
+      "dimensional_weight": 12,
+      "dimensional_weight_kg": 12,
+      "dimensional_weight_lb": 26.455,
+      "actual_weight": 5,
+      "billable_weight": 12,
+      "billable_weight_kg": 12,
+      "billable_weight_lb": 26.455,
+      "weight_unit": "kg",
+      "rated_on": "dimensional_weight",
+      "oversize": false,
+      "oversize_flags": []
+     },
+     {
+      "carrier": "FedEx",
+      "carrier_code": "fedex",
+      "divisor": 5000,
+      "divisor_unit": "cm³/kg",
+      "dimensional_weight": 12,
+      "dimensional_weight_kg": 12,
+      "dimensional_weight_lb": 26.455,
+      "actual_weight": 5,
+      "billable_weight": 12,
+      "billable_weight_kg": 12,
+      "billable_weight_lb": 26.455,
+      "weight_unit": "kg",
+      "rated_on": "dimensional_weight",
+      "oversize": false,
+      "oversize_flags": []
+     },
+     {
+      "carrier": "DHL Express",
+      "carrier_code": "dhl",
+      "divisor": 5000,
+      "divisor_unit": "cm³/kg",
+      "dimensional_weight": 12,
+      "dimensional_weight_kg": 12,
+      "dimensional_weight_lb": 26.455,
+      "actual_weight": 5,
+      "billable_weight": 12,
+      "billable_weight_kg": 12,
+      "billable_weight_lb": 26.455,
+      "weight_unit": "kg",
+      "rated_on": "dimensional_weight",
+      "oversize": false,
+      "oversize_flags": []
+     },
+     {
+      "carrier": "USPS",
+      "carrier_code": "usps",
+      "divisor": 6000,
+      "divisor_unit": "cm³/kg",
+      "dimensional_weight": 10,
+      "dimensional_weight_kg": 10,
+      "dimensional_weight_lb": 22.046,
+      "actual_weight": 5,
+      "billable_weight": 10,
+      "billable_weight_kg": 10,
+      "billable_weight_lb": 22.046,
+      "weight_unit": "kg",
+      "rated_on": "dimensional_weight",
+      "oversize": false,
+      "oversize_flags": []
+     },
+     {
+      "carrier": "EMS (UPU Express Mail Service)",
+      "carrier_code": "ems",
+      "divisor": 6000,
+      "divisor_unit": "cm³/kg",
+      "dimensional_weight": 10,
+      "dimensional_weight_kg": 10,
+      "dimensional_weight_lb": 22.046,
+      "actual_weight": 5,
+      "billable_weight": 10,
+      "billable_weight_kg": 10,
+      "billable_weight_lb": 22.046,
+      "weight_unit": "kg",
+      "rated_on": "dimensional_weight",
+      "oversize": false,
+      "oversize_flags": [],
+      "note": "EMS limits vary by origin and destination postal operator (UPU maximum 30 kg)."
+     }
+    ],
+    "notes": [
+     "Girth = 2 × (sum of the two shorter sides); length = longest side.",
+     "Billable weight = greater of actual weight and dimensional weight. Carriers may round up to the next whole unit and apply contract-specific divisors."
+    ]
+   },
+   "processing_ms": 0.74
+  }
+ },
+ "POST /v1/shipping/dim-weight {\"length\":20,\"width\":16,\"height\":12,\"dimension_unit\":\"in\",\"weight\":10,\"weight_unit\":\"lb\",\"carrier\":[\"ups\",\"usps\"]}": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "dimensions": {
+     "length": 20,
+     "width": 16,
+     "height": 12,
+     "unit": "in"
+    },
+    "dimensions_cm": {
+     "length": 50.8,
+     "width": 40.64,
+     "height": 30.48
+    },
+    "dimensions_in": {
+     "length": 20,
+     "width": 16,
+     "height": 12
+    },
+    "actual_weight": {
+     "value": 10,
+     "unit": "lb"
+    },
+    "volume_cm3": 62926.326,
+    "volume_in3": 3840,
+    "longest_side_in": 20,
+    "girth_in": 56,
+    "length_plus_girth_in": 76,
+    "girth_cm": 142.24,
+    "length_plus_girth_cm": 193.04,
+    "results": [
+     {
+      "carrier": "UPS",
+      "carrier_code": "ups",
+      "divisor": 139,
+      "divisor_unit": "in³/lb",
+      "dimensional_weight": 27.626,
+      "dimensional_weight_kg": 12.531,
+      "dimensional_weight_lb": 27.626,
+      "actual_weight": 10,
+      "billable_weight": 27.626,
+      "billable_weight_kg": 12.531,
+      "billable_weight_lb": 27.626,
+      "weight_unit": "lb",
+      "rated_on": "dimensional_weight",
+      "oversize": false,
+      "oversize_flags": []
+     },
+     {
+      "carrier": "USPS",
+      "carrier_code": "usps",
+      "divisor": 166,
+      "divisor_unit": "in³/lb",
+      "dimensional_weight": 23.133,
+      "dimensional_weight_kg": 10.493,
+      "dimensional_weight_lb": 23.133,
+      "actual_weight": 10,
+      "billable_weight": 23.133,
+      "billable_weight_kg": 10.493,
+      "billable_weight_lb": 23.133,
+      "weight_unit": "lb",
+      "rated_on": "dimensional_weight",
+      "oversize": false,
+      "oversize_flags": []
+     }
+    ],
+    "notes": [
+     "Girth = 2 × (sum of the two shorter sides); length = longest side.",
+     "Billable weight = greater of actual weight and dimensional weight. Carriers may round up to the next whole unit and apply contract-specific divisors."
+    ]
+   },
+   "processing_ms": 0.242
+  }
+ },
+ "POST /v1/shipping/dim-weight {\"length\":50,\"width\":40,\"height\":30,\"carrier\":\"dhl,ems\"}": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "dimensions": {
+     "length": 50,
+     "width": 40,
+     "height": 30,
+     "unit": "cm"
+    },
+    "dimensions_cm": {
+     "length": 50,
+     "width": 40,
+     "height": 30
+    },
+    "dimensions_in": {
+     "length": 19.685,
+     "width": 15.748,
+     "height": 11.811
+    },
+    "actual_weight": null,
+    "volume_cm3": 60000,
+    "volume_in3": 3661.425,
+    "longest_side_in": 19.685,
+    "girth_in": 55.118,
+    "length_plus_girth_in": 74.803,
+    "girth_cm": 140,
+    "length_plus_girth_cm": 190,
+    "results": [
+     {
+      "carrier": "DHL Express",
+      "carrier_code": "dhl",
+      "divisor": 5000,
+      "divisor_unit": "cm³/kg",
+      "dimensional_weight": 12,
+      "dimensional_weight_kg": 12,
+      "dimensional_weight_lb": 26.455,
+      "actual_weight": null,
+      "billable_weight": 12,
+      "billable_weight_kg": 12,
+      "billable_weight_lb": 26.455,
+      "weight_unit": "kg",
+      "rated_on": "dimensional_weight",
+      "oversize": false,
+      "oversize_flags": []
+     },
+     {
+      "carrier": "EMS (UPU Express Mail Service)",
+      "carrier_code": "ems",
+      "divisor": 6000,
+      "divisor_unit": "cm³/kg",
+      "dimensional_weight": 10,
+      "dimensional_weight_kg": 10,
+      "dimensional_weight_lb": 22.046,
+      "actual_weight": null,
+      "billable_weight": 10,
+      "billable_weight_kg": 10,
+      "billable_weight_lb": 22.046,
+      "weight_unit": "kg",
+      "rated_on": "dimensional_weight",
+      "oversize": false,
+      "oversize_flags": [],
+      "note": "EMS limits vary by origin and destination postal operator (UPU maximum 30 kg)."
+     }
+    ],
+    "notes": [
+     "Girth = 2 × (sum of the two shorter sides); length = longest side.",
+     "Billable weight = greater of actual weight and dimensional weight. Carriers may round up to the next whole unit and apply contract-specific divisors."
+    ]
+   },
+   "processing_ms": 0.155
+  }
+ },
+ "POST /v1/shipping/dim-weight {\"length\":50,\"width\":40,\"height\":30}": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "dimensions": {
+     "length": 50,
+     "width": 40,
+     "height": 30,
+     "unit": "cm"
+    },
+    "dimensions_cm": {
+     "length": 50,
+     "width": 40,
+     "height": 30
+    },
+    "dimensions_in": {
+     "length": 19.685,
+     "width": 15.748,
+     "height": 11.811
+    },
+    "actual_weight": null,
+    "volume_cm3": 60000,
+    "volume_in3": 3661.425,
+    "longest_side_in": 19.685,
+    "girth_in": 55.118,
+    "length_plus_girth_in": 74.803,
+    "girth_cm": 140,
+    "length_plus_girth_cm": 190,
+    "results": [
+     {
+      "carrier": "UPS",
+      "carrier_code": "ups",
+      "divisor": 5000,
+      "divisor_unit": "cm³/kg",
+      "dimensional_weight": 12,
+      "dimensional_weight_kg": 12,
+      "dimensional_weight_lb": 26.455,
+      "actual_weight": null,
+      "billable_weight": 12,
+      "billable_weight_kg": 12,
+      "billable_weight_lb": 26.455,
+      "weight_unit": "kg",
+      "rated_on": "dimensional_weight",
+      "oversize": false,
+      "oversize_flags": []
+     },
+     {
+      "carrier": "FedEx",
+      "carrier_code": "fedex",
+      "divisor": 5000,
+      "divisor_unit": "cm³/kg",
+      "dimensional_weight": 12,
+      "dimensional_weight_kg": 12,
+      "dimensional_weight_lb": 26.455,
+      "actual_weight": null,
+      "billable_weight": 12,
+      "billable_weight_kg": 12,
+      "billable_weight_lb": 26.455,
+      "weight_unit": "kg",
+      "rated_on": "dimensional_weight",
+      "oversize": false,
+      "oversize_flags": []
+     },
+     {
+      "carrier": "DHL Express",
+      "carrier_code": "dhl",
+      "divisor": 5000,
+      "divisor_unit": "cm³/kg",
+      "dimensional_weight": 12,
+      "dimensional_weight_kg": 12,
+      "dimensional_weight_lb": 26.455,
+      "actual_weight": null,
+      "billable_weight": 12,
+      "billable_weight_kg": 12,
+      "billable_weight_lb": 26.455,
+      "weight_unit": "kg",
+      "rated_on": "dimensional_weight",
+      "oversize": false,
+      "oversize_flags": []
+     },
+     {
+      "carrier": "USPS",
+      "carrier_code": "usps",
+      "divisor": 6000,
+      "divisor_unit": "cm³/kg",
+      "dimensional_weight": 10,
+      "dimensional_weight_kg": 10,
+      "dimensional_weight_lb": 22.046,
+      "actual_weight": null,
+      "billable_weight": 10,
+      "billable_weight_kg": 10,
+      "billable_weight_lb": 22.046,
+      "weight_unit": "kg",
+      "rated_on": "dimensional_weight",
+      "oversize": false,
+      "oversize_flags": []
+     },
+     {
+      "carrier": "EMS (UPU Express Mail Service)",
+      "carrier_code": "ems",
+      "divisor": 6000,
+      "divisor_unit": "cm³/kg",
+      "dimensional_weight": 10,
+      "dimensional_weight_kg": 10,
+      "dimensional_weight_lb": 22.046,
+      "actual_weight": null,
+      "billable_weight": 10,
+      "billable_weight_kg": 10,
+      "billable_weight_lb": 22.046,
+      "weight_unit": "kg",
+      "rated_on": "dimensional_weight",
+      "oversize": false,
+      "oversize_flags": [],
+      "note": "EMS limits vary by origin and destination postal operator (UPU maximum 30 kg)."
+     }
+    ],
+    "notes": [
+     "Girth = 2 × (sum of the two shorter sides); length = longest side.",
+     "Billable weight = greater of actual weight and dimensional weight. Carriers may round up to the next whole unit and apply contract-specific divisors."
+    ]
+   },
+   "processing_ms": 0.098
+  }
+ },
+ "GET /v1/customs/de-minimis?country=KR": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "country_code": "KR",
+    "country": "South Korea",
+    "currency": "USD",
+    "duty_de_minimis": 150,
+    "tax_de_minimis": 150,
+    "us_origin_list_clearance_usd": 200,
+    "duty_rule": "목록통관 (list clearance): goods for personal use priced at USD 150 or less (USD 200 for goods shipped from the United States) clear without an import declaration and without customs duty or VAT. The price includes taxes, inland freight and insurance in the sending country. Excluded items are listed in 특송물품 수입통관 사무처리에 관한 고시 별표1.",
+    "tax_rule": "Same threshold as duty for list clearance; above it, customs duty and 10% VAT are assessed.",
+    "sources": [
+     "소비자24 (공정거래위원회) 해외직구 FAQ, 목록통관 (2025-11-21)"
+    ],
+    "as_of": "2026-12",
+    "disclaimer": "Thresholds change frequently and exclusions apply (e.g. alcohol, tobacco, restricted goods). Confirm with the destination customs authority before shipping."
+   },
+   "processing_ms": 0.179
+  }
+ },
+ "GET /v1/customs/de-minimis?country=DE": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "country_code": "DE",
+    "country": "Germany",
+    "customs_union": "EU",
+    "currency": "EUR",
+    "duty_de_minimis": 0,
+    "tax_de_minimis": 0,
+    "duty_rule": "Since 1 July 2026 the EU €150 customs-duty relief for low-value consignments is abolished (Council Regulation (EU) 2026/382). Distance sales (B2C) with an intrinsic value of €150 or less are subject to a temporary flat customs duty of €3 per declared item until 1 July 2028.",
+    "tax_rule": "Import VAT applies from the first euro. Since 1 July 2021 the €22 VAT exemption is abolished; VAT on consignments up to €150 can be collected at checkout via IOSS.",
+    "ioss_threshold_eur": 150,
+    "flat_duty_eur_per_item": 3,
+    "sources": [
+     "European Commission Access2Markets, 'EU applies €3 customs duty per item on low-value e-commerce consignments' (30 June 2026)"
+    ],
+    "as_of": "2026-12",
+    "disclaimer": "Thresholds change frequently and exclusions apply (e.g. alcohol, tobacco, restricted goods). Confirm with the destination customs authority before shipping."
+   },
+   "processing_ms": 0.063
+  }
+ },
+ "GET /v1/customs/de-minimis?list=true": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "count": 57,
+    "as_of": "2026-12",
+    "countries": [
+     {
+      "country_code": "AE",
+      "country": "United Arab Emirates",
+      "currency": "AED",
+      "duty_de_minimis": 1000,
+      "tax_de_minimis": null
+     },
+     {
+      "country_code": "AR",
+      "country": "Argentina",
+      "currency": "USD",
+      "duty_de_minimis": 400,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "AT",
+      "country": "Austria",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "AU",
+      "country": "Australia",
+      "currency": "AUD",
+      "duty_de_minimis": 1000,
+      "tax_de_minimis": 1000
+     },
+     {
+      "country_code": "BE",
+      "country": "Belgium",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "BG",
+      "country": "Bulgaria",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "BR",
+      "country": "Brazil",
+      "currency": "USD",
+      "duty_de_minimis": 50,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "CA",
+      "country": "Canada",
+      "currency": "CAD",
+      "duty_de_minimis": 20,
+      "tax_de_minimis": 20
+     },
+     {
+      "country_code": "CH",
+      "country": "Switzerland",
+      "currency": "CHF",
+      "duty_de_minimis": null,
+      "tax_de_minimis": 62
+     },
+     {
+      "country_code": "CL",
+      "country": "Chile",
+      "currency": "USD",
+      "duty_de_minimis": 500,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "CN",
+      "country": "China",
+      "currency": "CNY",
+      "duty_de_minimis": null,
+      "tax_de_minimis": null
+     },
+     {
+      "country_code": "CY",
+      "country": "Cyprus",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "CZ",
+      "country": "Czechia",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "DE",
+      "country": "Germany",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "DK",
+      "country": "Denmark",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "EE",
+      "country": "Estonia",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "ES",
+      "country": "Spain",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "FI",
+      "country": "Finland",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "FR",
+      "country": "France",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "GB",
+      "country": "United Kingdom",
+      "currency": "GBP",
+      "duty_de_minimis": 135,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "GR",
+      "country": "Greece",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "HK",
+      "country": "Hong Kong",
+      "currency": "HKD",
+      "duty_de_minimis": null,
+      "tax_de_minimis": null
+     },
+     {
+      "country_code": "HR",
+      "country": "Croatia",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "HU",
+      "country": "Hungary",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "ID",
+      "country": "Indonesia",
+      "currency": "USD",
+      "duty_de_minimis": 3,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "IE",
+      "country": "Ireland",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "IL",
+      "country": "Israel",
+      "currency": "USD",
+      "duty_de_minimis": 500,
+      "tax_de_minimis": 75
+     },
+     {
+      "country_code": "IN",
+      "country": "India",
+      "currency": "INR",
+      "duty_de_minimis": null,
+      "tax_de_minimis": null
+     },
+     {
+      "country_code": "IT",
+      "country": "Italy",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "JP",
+      "country": "Japan",
+      "currency": "JPY",
+      "duty_de_minimis": 10000,
+      "tax_de_minimis": 10000
+     },
+     {
+      "country_code": "KR",
+      "country": "South Korea",
+      "currency": "USD",
+      "duty_de_minimis": 150,
+      "tax_de_minimis": 150
+     },
+     {
+      "country_code": "LT",
+      "country": "Lithuania",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "LU",
+      "country": "Luxembourg",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "LV",
+      "country": "Latvia",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "MT",
+      "country": "Malta",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "MX",
+      "country": "Mexico",
+      "currency": "USD",
+      "duty_de_minimis": 50,
+      "tax_de_minimis": 50
+     },
+     {
+      "country_code": "MY",
+      "country": "Malaysia",
+      "currency": "MYR",
+      "duty_de_minimis": 500,
+      "tax_de_minimis": 500
+     },
+     {
+      "country_code": "NL",
+      "country": "Netherlands",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "NO",
+      "country": "Norway",
+      "currency": "NOK",
+      "duty_de_minimis": null,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "NZ",
+      "country": "New Zealand",
+      "currency": "NZD",
+      "duty_de_minimis": 1000,
+      "tax_de_minimis": 1000
+     },
+     {
+      "country_code": "PE",
+      "country": "Peru",
+      "currency": "USD",
+      "duty_de_minimis": 200,
+      "tax_de_minimis": 200
+     },
+     {
+      "country_code": "PH",
+      "country": "Philippines",
+      "currency": "PHP",
+      "duty_de_minimis": 10000,
+      "tax_de_minimis": 10000
+     },
+     {
+      "country_code": "PL",
+      "country": "Poland",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "PT",
+      "country": "Portugal",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "QA",
+      "country": "Qatar",
+      "currency": "QAR",
+      "duty_de_minimis": 1000,
+      "tax_de_minimis": null
+     },
+     {
+      "country_code": "RO",
+      "country": "Romania",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "SA",
+      "country": "Saudi Arabia",
+      "currency": "SAR",
+      "duty_de_minimis": 1000,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "SE",
+      "country": "Sweden",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "SG",
+      "country": "Singapore",
+      "currency": "SGD",
+      "duty_de_minimis": null,
+      "tax_de_minimis": 400
+     },
+     {
+      "country_code": "SI",
+      "country": "Slovenia",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "SK",
+      "country": "Slovakia",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "TH",
+      "country": "Thailand",
+      "currency": "THB",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "TR",
+      "country": "Türkiye",
+      "currency": "EUR",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "TW",
+      "country": "Taiwan",
+      "currency": "TWD",
+      "duty_de_minimis": 2000,
+      "tax_de_minimis": 2000
+     },
+     {
+      "country_code": "US",
+      "country": "United States",
+      "currency": "USD",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": null
+     },
+     {
+      "country_code": "VN",
+      "country": "Vietnam",
+      "currency": "VND",
+      "duty_de_minimis": 0,
+      "tax_de_minimis": 0
+     },
+     {
+      "country_code": "ZA",
+      "country": "South Africa",
+      "currency": "ZAR",
+      "duty_de_minimis": null,
+      "tax_de_minimis": null
+     }
+    ]
+   },
+   "processing_ms": 0.242
+  }
+ },
+ "GET /v1/customs/de-minimis?country=ZZ": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": {
+    "code": "COUNTRY_NOT_FOUND",
+    "message": "No verified de minimis data for country 'ZZ'. Use ?list=true to see supported countries."
+   },
+   "processing_ms": 0.05
+  }
+ },
+ "GET /v1/customs/hs-chapter?code=85": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "nomenclature": "WCO Harmonized System 2022 edition",
+    "chapter": "85",
+    "title": "Electrical machinery and equipment and parts thereof; sound recorders and reproducers, television image and sound recorders and reproducers, and parts and accessories of such articles",
+    "section": "XVI",
+    "section_title": "MACHINERY AND MECHANICAL APPLIANCES; ELECTRICAL EQUIPMENT; PARTS THEREOF; SOUND RECORDERS AND REPRODUCERS, TELEVISION IMAGE AND SOUND RECORDERS AND REPRODUCERS, AND PARTS AND ACCESSORIES OF SUCH ARTICLES",
+    "reserved": false
+   },
+   "processing_ms": 0.257
+  }
+ },
+ "GET /v1/customs/hs-chapter?code=8517.12": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "nomenclature": "WCO Harmonized System 2022 edition",
+    "chapter": "85",
+    "title": "Electrical machinery and equipment and parts thereof; sound recorders and reproducers, television image and sound recorders and reproducers, and parts and accessories of such articles",
+    "section": "XVI",
+    "section_title": "MACHINERY AND MECHANICAL APPLIANCES; ELECTRICAL EQUIPMENT; PARTS THEREOF; SOUND RECORDERS AND REPRODUCERS, TELEVISION IMAGE AND SOUND RECORDERS AND REPRODUCERS, AND PARTS AND ACCESSORIES OF SUCH ARTICLES",
+    "reserved": false
+   },
+   "processing_ms": 0.054
+  }
+ },
+ "GET /v1/customs/hs-chapter?search=footwear": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "query": "footwear",
+    "count": 4,
+    "nomenclature": "WCO Harmonized System 2022 edition",
+    "chapters": [
+     {
+      "chapter": "64",
+      "title": "Footwear, gaiters and the like; parts of such articles",
+      "section": "XII",
+      "section_title": "FOOTWEAR, HEADGEAR, UMBRELLAS, SUN UMBRELLAS, WALKING-STICKS, SEAT-STICKS, WHIPS, RIDING-CROPS AND PARTS THEREOF; PREPARED FEATHERS AND ARTICLES MADE THEREWITH; ARTIFICIAL FLOWERS; ARTICLES OF HUMAN HAIR",
+      "reserved": false
+     },
+     {
+      "chapter": "65",
+      "title": "Headgear and parts thereof",
+      "section": "XII",
+      "section_title": "FOOTWEAR, HEADGEAR, UMBRELLAS, SUN UMBRELLAS, WALKING-STICKS, SEAT-STICKS, WHIPS, RIDING-CROPS AND PARTS THEREOF; PREPARED FEATHERS AND ARTICLES MADE THEREWITH; ARTIFICIAL FLOWERS; ARTICLES OF HUMAN HAIR",
+      "reserved": false
+     },
+     {
+      "chapter": "66",
+      "title": "Umbrellas, sun umbrellas, walking-sticks, seat-sticks, whips, riding-crops and parts thereof",
+      "section": "XII",
+      "section_title": "FOOTWEAR, HEADGEAR, UMBRELLAS, SUN UMBRELLAS, WALKING-STICKS, SEAT-STICKS, WHIPS, RIDING-CROPS AND PARTS THEREOF; PREPARED FEATHERS AND ARTICLES MADE THEREWITH; ARTIFICIAL FLOWERS; ARTICLES OF HUMAN HAIR",
+      "reserved": false
+     },
+     {
+      "chapter": "67",
+      "title": "Prepared feathers and down and articles made of feathers or of down; artificial flowers; articles of human hair",
+      "section": "XII",
+      "section_title": "FOOTWEAR, HEADGEAR, UMBRELLAS, SUN UMBRELLAS, WALKING-STICKS, SEAT-STICKS, WHIPS, RIDING-CROPS AND PARTS THEREOF; PREPARED FEATHERS AND ARTICLES MADE THEREWITH; ARTIFICIAL FLOWERS; ARTICLES OF HUMAN HAIR",
+      "reserved": false
+     }
+    ]
+   },
+   "processing_ms": 0.165
+  }
+ },
+ "GET /v1/customs/hs-chapter": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "count": 97,
+    "nomenclature": "WCO Harmonized System 2022 edition",
+    "sections": 21,
+    "chapters": [
+     {
+      "chapter": "01",
+      "title": "Live animals",
+      "section": "I",
+      "section_title": "LIVE ANIMALS; ANIMAL PRODUCTS",
+      "reserved": false
+     },
+     {
+      "chapter": "02",
+      "title": "Meat and edible meat offal",
+      "section": "I",
+      "section_title": "LIVE ANIMALS; ANIMAL PRODUCTS",
+      "reserved": false
+     },
+     {
+      "chapter": "03",
+      "title": "Fish and crustaceans, molluscs and other aquatic invertebrates",
+      "section": "I",
+      "section_title": "LIVE ANIMALS; ANIMAL PRODUCTS",
+      "reserved": false
+     },
+     {
+      "chapter": "04",
+      "title": "Dairy produce; birds' eggs; natural honey; edible products of animal origin, not elsewhere specified or included",
+      "section": "I",
+      "section_title": "LIVE ANIMALS; ANIMAL PRODUCTS",
+      "reserved": false
+     },
+     {
+      "chapter": "05",
+      "title": "Products of animal origin, not elsewhere specified or included",
+      "section": "I",
+      "section_title": "LIVE ANIMALS; ANIMAL PRODUCTS",
+      "reserved": false
+     },
+     {
+      "chapter": "06",
+      "title": "Live trees and other plants; bulbs, roots and the like; cut flowers and ornamental foliage",
+      "section": "II",
+      "section_title": "VEGETABLE PRODUCTS",
+      "reserved": false
+     },
+     {
+      "chapter": "07",
+      "title": "Edible vegetables and certain roots and tubers",
+      "section": "II",
+      "section_title": "VEGETABLE PRODUCTS",
+      "reserved": false
+     },
+     {
+      "chapter": "08",
+      "title": "Edible fruit and nuts; peel of citrus fruit or melons",
+      "section": "II",
+      "section_title": "VEGETABLE PRODUCTS",
+      "reserved": false
+     },
+     {
+      "chapter": "09",
+      "title": "Coffee, tea, maté and spices",
+      "section": "II",
+      "section_title": "VEGETABLE PRODUCTS",
+      "reserved": false
+     },
+     {
+      "chapter": "10",
+      "title": "Cereals",
+      "section": "II",
+      "section_title": "VEGETABLE PRODUCTS",
+      "reserved": false
+     },
+     {
+      "chapter": "11",
+      "title": "Products of the milling industry; malt; starches; inulin; wheat gluten",
+      "section": "II",
+      "section_title": "VEGETABLE PRODUCTS",
+      "reserved": false
+     },
+     {
+      "chapter": "12",
+      "title": "Oil seeds and oleaginous fruits; miscellaneous grains, seeds and fruit; industrial or medicinal plants; straw and fodder",
+      "section": "II",
+      "section_title": "VEGETABLE PRODUCTS",
+      "reserved": false
+     },
+     {
+      "chapter": "13",
+      "title": "Lac; gums, resins and other vegetable saps and extracts",
+      "section": "II",
+      "section_title": "VEGETABLE PRODUCTS",
+      "reserved": false
+     },
+     {
+      "chapter": "14",
+      "title": "Vegetable plaiting materials; vegetable products not elsewhere specified or included",
+      "section": "II",
+      "section_title": "VEGETABLE PRODUCTS",
+      "reserved": false
+     },
+     {
+      "chapter": "15",
+      "title": "Animal, vegetable or microbial fats and oils and their cleavage products; prepared edible fats; animal or vegetable waxes",
+      "section": "III",
+      "section_title": "ANIMAL, VEGETABLE OR MICROBIAL FATS AND OILS AND THEIR CLEAVAGE PRODUCTS; PREPARED EDIBLE FATS; ANIMAL OR VEGETABLE WAXES",
+      "reserved": false
+     },
+     {
+      "chapter": "16",
+      "title": "Preparations of meat, of fish, of crustaceans, molluscs or other aquatic invertebrates, or of insects",
+      "section": "IV",
+      "section_title": "PREPARED FOODSTUFFS; BEVERAGES, SPIRITS AND VINEGAR; TOBACCO AND MANUFACTURED TOBACCO SUBSTITUTES; PRODUCTS, WHETHER OR NOT CONTAINING NICOTINE, INTENDED FOR INHALATION WITHOUT COMBUSTION; OTHER NICOTINE CONTAINING PRODUCTS INTENDED FOR THE INTAKE OF NICOTINE INTO THE HUMAN BODY",
+      "reserved": false
+     },
+     {
+      "chapter": "17",
+      "title": "Sugars and sugar confectionery",
+      "section": "IV",
+      "section_title": "PREPARED FOODSTUFFS; BEVERAGES, SPIRITS AND VINEGAR; TOBACCO AND MANUFACTURED TOBACCO SUBSTITUTES; PRODUCTS, WHETHER OR NOT CONTAINING NICOTINE, INTENDED FOR INHALATION WITHOUT COMBUSTION; OTHER NICOTINE CONTAINING PRODUCTS INTENDED FOR THE INTAKE OF NICOTINE INTO THE HUMAN BODY",
+      "reserved": false
+     },
+     {
+      "chapter": "18",
+      "title": "Cocoa and cocoa preparations",
+      "section": "IV",
+      "section_title": "PREPARED FOODSTUFFS; BEVERAGES, SPIRITS AND VINEGAR; TOBACCO AND MANUFACTURED TOBACCO SUBSTITUTES; PRODUCTS, WHETHER OR NOT CONTAINING NICOTINE, INTENDED FOR INHALATION WITHOUT COMBUSTION; OTHER NICOTINE CONTAINING PRODUCTS INTENDED FOR THE INTAKE OF NICOTINE INTO THE HUMAN BODY",
+      "reserved": false
+     },
+     {
+      "chapter": "19",
+      "title": "Preparations of cereals, flour, starch or milk; pastrycooks' products",
+      "section": "IV",
+      "section_title": "PREPARED FOODSTUFFS; BEVERAGES, SPIRITS AND VINEGAR; TOBACCO AND MANUFACTURED TOBACCO SUBSTITUTES; PRODUCTS, WHETHER OR NOT CONTAINING NICOTINE, INTENDED FOR INHALATION WITHOUT COMBUSTION; OTHER NICOTINE CONTAINING PRODUCTS INTENDED FOR THE INTAKE OF NICOTINE INTO THE HUMAN BODY",
+      "reserved": false
+     },
+     {
+      "chapter": "20",
+      "title": "Preparations of vegetables, fruit, nuts or other parts of plants",
+      "section": "IV",
+      "section_title": "PREPARED FOODSTUFFS; BEVERAGES, SPIRITS AND VINEGAR; TOBACCO AND MANUFACTURED TOBACCO SUBSTITUTES; PRODUCTS, WHETHER OR NOT CONTAINING NICOTINE, INTENDED FOR INHALATION WITHOUT COMBUSTION; OTHER NICOTINE CONTAINING PRODUCTS INTENDED FOR THE INTAKE OF NICOTINE INTO THE HUMAN BODY",
+      "reserved": false
+     },
+     {
+      "chapter": "21",
+      "title": "Miscellaneous edible preparations",
+      "section": "IV",
+      "section_title": "PREPARED FOODSTUFFS; BEVERAGES, SPIRITS AND VINEGAR; TOBACCO AND MANUFACTURED TOBACCO SUBSTITUTES; PRODUCTS, WHETHER OR NOT CONTAINING NICOTINE, INTENDED FOR INHALATION WITHOUT COMBUSTION; OTHER NICOTINE CONTAINING PRODUCTS INTENDED FOR THE INTAKE OF NICOTINE INTO THE HUMAN BODY",
+      "reserved": false
+     },
+     {
+      "chapter": "22",
+      "title": "Beverages, spirits and vinegar",
+      "section": "IV",
+      "section_title": "PREPARED FOODSTUFFS; BEVERAGES, SPIRITS AND VINEGAR; TOBACCO AND MANUFACTURED TOBACCO SUBSTITUTES; PRODUCTS, WHETHER OR NOT CONTAINING NICOTINE, INTENDED FOR INHALATION WITHOUT COMBUSTION; OTHER NICOTINE CONTAINING PRODUCTS INTENDED FOR THE INTAKE OF NICOTINE INTO THE HUMAN BODY",
+      "reserved": false
+     },
+     {
+      "chapter": "23",
+      "title": "Residues and waste from the food industries; prepared animal fodder",
+      "section": "IV",
+      "section_title": "PREPARED FOODSTUFFS; BEVERAGES, SPIRITS AND VINEGAR; TOBACCO AND MANUFACTURED TOBACCO SUBSTITUTES; PRODUCTS, WHETHER OR NOT CONTAINING NICOTINE, INTENDED FOR INHALATION WITHOUT COMBUSTION; OTHER NICOTINE CONTAINING PRODUCTS INTENDED FOR THE INTAKE OF NICOTINE INTO THE HUMAN BODY",
+      "reserved": false
+     },
+     {
+      "chapter": "24",
+      "title": "Tobacco and manufactured tobacco substitutes; products, whether or not containing nicotine, intended for inhalation without combustion; other nicotine containing products intended for the intake of nicotine into the human body",
+      "section": "IV",
+      "section_title": "PREPARED FOODSTUFFS; BEVERAGES, SPIRITS AND VINEGAR; TOBACCO AND MANUFACTURED TOBACCO SUBSTITUTES; PRODUCTS, WHETHER OR NOT CONTAINING NICOTINE, INTENDED FOR INHALATION WITHOUT COMBUSTION; OTHER NICOTINE CONTAINING PRODUCTS INTENDED FOR THE INTAKE OF NICOTINE INTO THE HUMAN BODY",
+      "reserved": false
+     },
+     {
+      "chapter": "25",
+      "title": "Salt; sulphur; earths and stone; plastering materials, lime and cement",
+      "section": "V",
+      "section_title": "MINERAL PRODUCTS",
+      "reserved": false
+     },
+     {
+      "chapter": "26",
+      "title": "Ores, slag and ash",
+      "section": "V",
+      "section_title": "MINERAL PRODUCTS",
+      "reserved": false
+     },
+     {
+      "chapter": "27",
+      "title": "Mineral fuels, mineral oils and products of their distillation; bituminous substances; mineral waxes",
+      "section": "V",
+      "section_title": "MINERAL PRODUCTS",
+      "reserved": false
+     },
+     {
+      "chapter": "28",
+      "title": "Inorganic chemicals; organic or inorganic compounds of precious metals, of rare-earth metals, of radioactive elements or of isotopes",
+      "section": "VI",
+      "section_title": "PRODUCTS OF THE CHEMICAL OR ALLIED INDUSTRIES",
+      "reserved": false
+     },
+     {
+      "chapter": "29",
+      "title": "Organic chemicals",
+      "section": "VI",
+      "section_title": "PRODUCTS OF THE CHEMICAL OR ALLIED INDUSTRIES",
+      "reserved": false
+     },
+     {
+      "chapter": "30",
+      "title": "Pharmaceutical products",
+      "section": "VI",
+      "section_title": "PRODUCTS OF THE CHEMICAL OR ALLIED INDUSTRIES",
+      "reserved": false
+     },
+     {
+      "chapter": "31",
+      "title": "Fertilisers",
+      "section": "VI",
+      "section_title": "PRODUCTS OF THE CHEMICAL OR ALLIED INDUSTRIES",
+      "reserved": false
+     },
+     {
+      "chapter": "32",
+      "title": "Tanning or dyeing extracts; tannins and their derivatives; dyes, pigments and other colouring matter; paints and varnishes; putty and other mastics; inks",
+      "section": "VI",
+      "section_title": "PRODUCTS OF THE CHEMICAL OR ALLIED INDUSTRIES",
+      "reserved": false
+     },
+     {
+      "chapter": "33",
+      "title": "Essential oils and resinoids; perfumery, cosmetic or toilet preparations",
+      "section": "VI",
+      "section_title": "PRODUCTS OF THE CHEMICAL OR ALLIED INDUSTRIES",
+      "reserved": false
+     },
+     {
+      "chapter": "34",
+      "title": "Soap, organic surface-active agents, washing preparations, lubricating preparations, artificial waxes, prepared waxes, polishing or scouring preparations, candles and similar articles, modelling pastes, “dental waxes” and dental preparations with a basis of plaster",
+      "section": "VI",
+      "section_title": "PRODUCTS OF THE CHEMICAL OR ALLIED INDUSTRIES",
+      "reserved": false
+     },
+     {
+      "chapter": "35",
+      "title": "Albuminoidal substances; modified starches; glues; enzymes",
+      "section": "VI",
+      "section_title": "PRODUCTS OF THE CHEMICAL OR ALLIED INDUSTRIES",
+      "reserved": false
+     },
+     {
+      "chapter": "36",
+      "title": "Explosives; pyrotechnic products; matches; pyrophoric alloys; certain combustible preparations",
+      "section": "VI",
+      "section_title": "PRODUCTS OF THE CHEMICAL OR ALLIED INDUSTRIES",
+      "reserved": false
+     },
+     {
+      "chapter": "37",
+      "title": "Photographic or cinematographic goods",
+      "section": "VI",
+      "section_title": "PRODUCTS OF THE CHEMICAL OR ALLIED INDUSTRIES",
+      "reserved": false
+     },
+     {
+      "chapter": "38",
+      "title": "Miscellaneous chemical products",
+      "section": "VI",
+      "section_title": "PRODUCTS OF THE CHEMICAL OR ALLIED INDUSTRIES",
+      "reserved": false
+     },
+     {
+      "chapter": "39",
+      "title": "Plastics and articles thereof",
+      "section": "VII",
+      "section_title": "PLASTICS AND ARTICLES THEREOF; RUBBER AND ARTICLES THEREOF",
+      "reserved": false
+     },
+     {
+      "chapter": "40",
+      "title": "Rubber and articles thereof",
+      "section": "VII",
+      "section_title": "PLASTICS AND ARTICLES THEREOF; RUBBER AND ARTICLES THEREOF",
+      "reserved": false
+     },
+     {
+      "chapter": "41",
+      "title": "Raw hides and skins (other than furskins) and leather",
+      "section": "VIII",
+      "section_title": "RAW HIDES AND SKINS, LEATHER, FURSKINS AND ARTICLES THEREOF; SADDLERY AND HARNESS; TRAVEL GOODS, HANDBAGS AND SIMILAR CONTAINERS; ARTICLES OF ANIMAL GUT (OTHER THAN SILK-WORM GUT)",
+      "reserved": false
+     },
+     {
+      "chapter": "42",
+      "title": "Articles of leather; saddlery and harness; travel goods, handbags and similar containers; articles of animal gut (other than silk-worm gut)",
+      "section": "VIII",
+      "section_title": "RAW HIDES AND SKINS, LEATHER, FURSKINS AND ARTICLES THEREOF; SADDLERY AND HARNESS; TRAVEL GOODS, HANDBAGS AND SIMILAR CONTAINERS; ARTICLES OF ANIMAL GUT (OTHER THAN SILK-WORM GUT)",
+      "reserved": false
+     },
+     {
+      "chapter": "43",
+      "title": "Furskins and artificial fur; manufactures thereof",
+      "section": "VIII",
+      "section_title": "RAW HIDES AND SKINS, LEATHER, FURSKINS AND ARTICLES THEREOF; SADDLERY AND HARNESS; TRAVEL GOODS, HANDBAGS AND SIMILAR CONTAINERS; ARTICLES OF ANIMAL GUT (OTHER THAN SILK-WORM GUT)",
+      "reserved": false
+     },
+     {
+      "chapter": "44",
+      "title": "Wood and articles of wood; wood charcoal",
+      "section": "IX",
+      "section_title": "WOOD AND ARTICLES OF WOOD; WOOD CHARCOAL; CORK AND ARTICLES OF CORK; MANUFACTURES OF STRAW, OF ESPARTO OR OF OTHER PLAITING MATERIALS; BASKETWARE AND WICKERWORK",
+      "reserved": false
+     },
+     {
+      "chapter": "45",
+      "title": "Cork and articles of cork",
+      "section": "IX",
+      "section_title": "WOOD AND ARTICLES OF WOOD; WOOD CHARCOAL; CORK AND ARTICLES OF CORK; MANUFACTURES OF STRAW, OF ESPARTO OR OF OTHER PLAITING MATERIALS; BASKETWARE AND WICKERWORK",
+      "reserved": false
+     },
+     {
+      "chapter": "46",
+      "title": "Manufactures of straw, of esparto or of other plaiting materials; basketware and wickerwork",
+      "section": "IX",
+      "section_title": "WOOD AND ARTICLES OF WOOD; WOOD CHARCOAL; CORK AND ARTICLES OF CORK; MANUFACTURES OF STRAW, OF ESPARTO OR OF OTHER PLAITING MATERIALS; BASKETWARE AND WICKERWORK",
+      "reserved": false
+     },
+     {
+      "chapter": "47",
+      "title": "Pulp of wood or of other fibrous cellulosic material; recovered (waste and scrap) paper or paperboard",
+      "section": "X",
+      "section_title": "PULP OF WOOD OR OF OTHER FIBROUS CELLULOSIC MATERIAL; RECOVERED (WASTE AND SCRAP) PAPER OR PAPERBOARD; PAPER AND PAPERBOARD AND ARTICLES THEREOF",
+      "reserved": false
+     },
+     {
+      "chapter": "48",
+      "title": "Paper and paperboard; articles of paper pulp, of paper or of paperboard",
+      "section": "X",
+      "section_title": "PULP OF WOOD OR OF OTHER FIBROUS CELLULOSIC MATERIAL; RECOVERED (WASTE AND SCRAP) PAPER OR PAPERBOARD; PAPER AND PAPERBOARD AND ARTICLES THEREOF",
+      "reserved": false
+     },
+     {
+      "chapter": "49",
+      "title": "Printed books, newspapers, pictures and other products of the printing industry; manuscripts, typescripts and plans",
+      "section": "X",
+      "section_title": "PULP OF WOOD OR OF OTHER FIBROUS CELLULOSIC MATERIAL; RECOVERED (WASTE AND SCRAP) PAPER OR PAPERBOARD; PAPER AND PAPERBOARD AND ARTICLES THEREOF",
+      "reserved": false
+     },
+     {
+      "chapter": "50",
+      "title": "Silk",
+      "section": "XI",
+      "section_title": "TEXTILES AND TEXTILE ARTICLES",
+      "reserved": false
+     },
+     {
+      "chapter": "51",
+      "title": "Wool, fine or coarse animal hair; horsehair yarn and woven fabric",
+      "section": "XI",
+      "section_title": "TEXTILES AND TEXTILE ARTICLES",
+      "reserved": false
+     },
+     {
+      "chapter": "52",
+      "title": "Cotton",
+      "section": "XI",
+      "section_title": "TEXTILES AND TEXTILE ARTICLES",
+      "reserved": false
+     },
+     {
+      "chapter": "53",
+      "title": "Other vegetable textile fibres; paper yarn and woven fabrics of paper yarn",
+      "section": "XI",
+      "section_title": "TEXTILES AND TEXTILE ARTICLES",
+      "reserved": false
+     },
+     {
+      "chapter": "54",
+      "title": "Man-made filaments; strip and the like of man-made textile materials",
+      "section": "XI",
+      "section_title": "TEXTILES AND TEXTILE ARTICLES",
+      "reserved": false
+     },
+     {
+      "chapter": "55",
+      "title": "Man-made staple fibres",
+      "section": "XI",
+      "section_title": "TEXTILES AND TEXTILE ARTICLES",
+      "reserved": false
+     },
+     {
+      "chapter": "56",
+      "title": "Wadding, felt and nonwovens; special yarns; twine, cordage, ropes and cables and articles thereof",
+      "section": "XI",
+      "section_title": "TEXTILES AND TEXTILE ARTICLES",
+      "reserved": false
+     },
+     {
+      "chapter": "57",
+      "title": "Carpets and other textile floor coverings",
+      "section": "XI",
+      "section_title": "TEXTILES AND TEXTILE ARTICLES",
+      "reserved": false
+     },
+     {
+      "chapter": "58",
+      "title": "Special woven fabrics; tufted textile fabrics; lace; tapestries; trimmings; embroidery",
+      "section": "XI",
+      "section_title": "TEXTILES AND TEXTILE ARTICLES",
+      "reserved": false
+     },
+     {
+      "chapter": "59",
+      "title": "Impregnated, coated, covered or laminated textile fabrics; textile articles of a kind suitable for industrial use",
+      "section": "XI",
+      "section_title": "TEXTILES AND TEXTILE ARTICLES",
+      "reserved": false
+     },
+     {
+      "chapter": "60",
+      "title": "Knitted or crocheted fabrics",
+      "section": "XI",
+      "section_title": "TEXTILES AND TEXTILE ARTICLES",
+      "reserved": false
+     },
+     {
+      "chapter": "61",
+      "title": "Articles of apparel and clothing accessories, knitted or crocheted",
+      "section": "XI",
+      "section_title": "TEXTILES AND TEXTILE ARTICLES",
+      "reserved": false
+     },
+     {
+      "chapter": "62",
+      "title": "Articles of apparel and clothing accessories, not knitted or crocheted",
+      "section": "XI",
+      "section_title": "TEXTILES AND TEXTILE ARTICLES",
+      "reserved": false
+     },
+     {
+      "chapter": "63",
+      "title": "Other made up textile articles; sets; worn clothing and worn textile articles; rags",
+      "section": "XI",
+      "section_title": "TEXTILES AND TEXTILE ARTICLES",
+      "reserved": false
+     },
+     {
+      "chapter": "64",
+      "title": "Footwear, gaiters and the like; parts of such articles",
+      "section": "XII",
+      "section_title": "FOOTWEAR, HEADGEAR, UMBRELLAS, SUN UMBRELLAS, WALKING-STICKS, SEAT-STICKS, WHIPS, RIDING-CROPS AND PARTS THEREOF; PREPARED FEATHERS AND ARTICLES MADE THEREWITH; ARTIFICIAL FLOWERS; ARTICLES OF HUMAN HAIR",
+      "reserved": false
+     },
+     {
+      "chapter": "65",
+      "title": "Headgear and parts thereof",
+      "section": "XII",
+      "section_title": "FOOTWEAR, HEADGEAR, UMBRELLAS, SUN UMBRELLAS, WALKING-STICKS, SEAT-STICKS, WHIPS, RIDING-CROPS AND PARTS THEREOF; PREPARED FEATHERS AND ARTICLES MADE THEREWITH; ARTIFICIAL FLOWERS; ARTICLES OF HUMAN HAIR",
+      "reserved": false
+     },
+     {
+      "chapter": "66",
+      "title": "Umbrellas, sun umbrellas, walking-sticks, seat-sticks, whips, riding-crops and parts thereof",
+      "section": "XII",
+      "section_title": "FOOTWEAR, HEADGEAR, UMBRELLAS, SUN UMBRELLAS, WALKING-STICKS, SEAT-STICKS, WHIPS, RIDING-CROPS AND PARTS THEREOF; PREPARED FEATHERS AND ARTICLES MADE THEREWITH; ARTIFICIAL FLOWERS; ARTICLES OF HUMAN HAIR",
+      "reserved": false
+     },
+     {
+      "chapter": "67",
+      "title": "Prepared feathers and down and articles made of feathers or of down; artificial flowers; articles of human hair",
+      "section": "XII",
+      "section_title": "FOOTWEAR, HEADGEAR, UMBRELLAS, SUN UMBRELLAS, WALKING-STICKS, SEAT-STICKS, WHIPS, RIDING-CROPS AND PARTS THEREOF; PREPARED FEATHERS AND ARTICLES MADE THEREWITH; ARTIFICIAL FLOWERS; ARTICLES OF HUMAN HAIR",
+      "reserved": false
+     },
+     {
+      "chapter": "68",
+      "title": "Articles of stone, plaster, cement, asbestos, mica or similar materials",
+      "section": "XIII",
+      "section_title": "ARTICLES OF STONE, PLASTER, CEMENT, ASBESTOS, MICA OR SIMILAR MATERIALS; CERAMIC PRODUCTS; GLASS AND GLASSWARE",
+      "reserved": false
+     },
+     {
+      "chapter": "69",
+      "title": "Ceramic products",
+      "section": "XIII",
+      "section_title": "ARTICLES OF STONE, PLASTER, CEMENT, ASBESTOS, MICA OR SIMILAR MATERIALS; CERAMIC PRODUCTS; GLASS AND GLASSWARE",
+      "reserved": false
+     },
+     {
+      "chapter": "70",
+      "title": "Glass and glassware",
+      "section": "XIII",
+      "section_title": "ARTICLES OF STONE, PLASTER, CEMENT, ASBESTOS, MICA OR SIMILAR MATERIALS; CERAMIC PRODUCTS; GLASS AND GLASSWARE",
+      "reserved": false
+     },
+     {
+      "chapter": "71",
+      "title": "Natural or cultured pearls, precious or semi-precious stones, precious metals, metals clad with precious metal and articles thereof; imitation jewellery; coin",
+      "section": "XIV",
+      "section_title": "NATURAL OR CULTURED PEARLS, PRECIOUS OR SEMI-PRECIOUS STONES, PRECIOUS METALS, METALS CLAD WITH PRECIOUS METAL AND ARTICLES THEREOF; IMITATION JEWELLERY; COIN",
+      "reserved": false
+     },
+     {
+      "chapter": "72",
+      "title": "Iron and steel",
+      "section": "XV",
+      "section_title": "BASE METALS AND ARTICLES OF BASE METAL",
+      "reserved": false
+     },
+     {
+      "chapter": "73",
+      "title": "Articles of iron or steel",
+      "section": "XV",
+      "section_title": "BASE METALS AND ARTICLES OF BASE METAL",
+      "reserved": false
+     },
+     {
+      "chapter": "74",
+      "title": "Copper and articles thereof",
+      "section": "XV",
+      "section_title": "BASE METALS AND ARTICLES OF BASE METAL",
+      "reserved": false
+     },
+     {
+      "chapter": "75",
+      "title": "Nickel and articles thereof",
+      "section": "XV",
+      "section_title": "BASE METALS AND ARTICLES OF BASE METAL",
+      "reserved": false
+     },
+     {
+      "chapter": "76",
+      "title": "Aluminium and articles thereof",
+      "section": "XV",
+      "section_title": "BASE METALS AND ARTICLES OF BASE METAL",
+      "reserved": false
+     },
+     {
+      "chapter": "77",
+      "title": "(Reserved for possible future use in the Harmonized System)",
+      "section": "XV",
+      "section_title": "BASE METALS AND ARTICLES OF BASE METAL",
+      "reserved": true
+     },
+     {
+      "chapter": "78",
+      "title": "Lead and articles thereof",
+      "section": "XV",
+      "section_title": "BASE METALS AND ARTICLES OF BASE METAL",
+      "reserved": false
+     },
+     {
+      "chapter": "79",
+      "title": "Zinc and articles thereof",
+      "section": "XV",
+      "section_title": "BASE METALS AND ARTICLES OF BASE METAL",
+      "reserved": false
+     },
+     {
+      "chapter": "80",
+      "title": "Tin and articles thereof",
+      "section": "XV",
+      "section_title": "BASE METALS AND ARTICLES OF BASE METAL",
+      "reserved": false
+     },
+     {
+      "chapter": "81",
+      "title": "Other base metals; cermets; articles thereof",
+      "section": "XV",
+      "section_title": "BASE METALS AND ARTICLES OF BASE METAL",
+      "reserved": false
+     },
+     {
+      "chapter": "82",
+      "title": "Tools, implements, cutlery, spoons and forks, of base metal; parts thereof of base metal",
+      "section": "XV",
+      "section_title": "BASE METALS AND ARTICLES OF BASE METAL",
+      "reserved": false
+     },
+     {
+      "chapter": "83",
+      "title": "Miscellaneous articles of base metal",
+      "section": "XV",
+      "section_title": "BASE METALS AND ARTICLES OF BASE METAL",
+      "reserved": false
+     },
+     {
+      "chapter": "84",
+      "title": "Nuclear reactors, boilers, machinery and mechanical appliances; parts thereof",
+      "section": "XVI",
+      "section_title": "MACHINERY AND MECHANICAL APPLIANCES; ELECTRICAL EQUIPMENT; PARTS THEREOF; SOUND RECORDERS AND REPRODUCERS, TELEVISION IMAGE AND SOUND RECORDERS AND REPRODUCERS, AND PARTS AND ACCESSORIES OF SUCH ARTICLES",
+      "reserved": false
+     },
+     {
+      "chapter": "85",
+      "title": "Electrical machinery and equipment and parts thereof; sound recorders and reproducers, television image and sound recorders and reproducers, and parts and accessories of such articles",
+      "section": "XVI",
+      "section_title": "MACHINERY AND MECHANICAL APPLIANCES; ELECTRICAL EQUIPMENT; PARTS THEREOF; SOUND RECORDERS AND REPRODUCERS, TELEVISION IMAGE AND SOUND RECORDERS AND REPRODUCERS, AND PARTS AND ACCESSORIES OF SUCH ARTICLES",
+      "reserved": false
+     },
+     {
+      "chapter": "86",
+      "title": "Railway or tramway locomotives, rolling-stock and parts thereof; railway or tramway track fixtures and fittings and parts thereof; mechanical (including electro-mechanical) traffic signalling equipment of all kinds",
+      "section": "XVII",
+      "section_title": "VEHICLES, AIRCRAFT, VESSELS AND ASSOCIATED TRANSPORT EQUIPMENT",
+      "reserved": false
+     },
+     {
+      "chapter": "87",
+      "title": "Vehicles other than railway or tramway rolling-stock, and parts and accessories thereof",
+      "section": "XVII",
+      "section_title": "VEHICLES, AIRCRAFT, VESSELS AND ASSOCIATED TRANSPORT EQUIPMENT",
+      "reserved": false
+     },
+     {
+      "chapter": "88",
+      "title": "Aircraft, spacecraft, and parts thereof",
+      "section": "XVII",
+      "section_title": "VEHICLES, AIRCRAFT, VESSELS AND ASSOCIATED TRANSPORT EQUIPMENT",
+      "reserved": false
+     },
+     {
+      "chapter": "89",
+      "title": "Ships, boats and floating structures",
+      "section": "XVII",
+      "section_title": "VEHICLES, AIRCRAFT, VESSELS AND ASSOCIATED TRANSPORT EQUIPMENT",
+      "reserved": false
+     },
+     {
+      "chapter": "90",
+      "title": "Optical, photographic, cinematographic, measuring, checking, precision, medical or surgical instruments and apparatus; parts and accessories thereof",
+      "section": "XVIII",
+      "section_title": "OPTICAL, PHOTOGRAPHIC, CINEMATOGRAPHIC, MEASURING, CHECKING, PRECISION, MEDICAL OR SURGICAL INSTRUMENTS AND APPARATUS; CLOCKS AND WATCHES; MUSICAL INSTRUMENTS; PARTS AND ACCESSORIES THEREOF",
+      "reserved": false
+     },
+     {
+      "chapter": "91",
+      "title": "Clocks and watches and parts thereof",
+      "section": "XVIII",
+      "section_title": "OPTICAL, PHOTOGRAPHIC, CINEMATOGRAPHIC, MEASURING, CHECKING, PRECISION, MEDICAL OR SURGICAL INSTRUMENTS AND APPARATUS; CLOCKS AND WATCHES; MUSICAL INSTRUMENTS; PARTS AND ACCESSORIES THEREOF",
+      "reserved": false
+     },
+     {
+      "chapter": "92",
+      "title": "Musical instruments; parts and accessories of such articles",
+      "section": "XVIII",
+      "section_title": "OPTICAL, PHOTOGRAPHIC, CINEMATOGRAPHIC, MEASURING, CHECKING, PRECISION, MEDICAL OR SURGICAL INSTRUMENTS AND APPARATUS; CLOCKS AND WATCHES; MUSICAL INSTRUMENTS; PARTS AND ACCESSORIES THEREOF",
+      "reserved": false
+     },
+     {
+      "chapter": "93",
+      "title": "Arms and ammunition; parts and accessories thereof",
+      "section": "XIX",
+      "section_title": "ARMS AND AMMUNITION; PARTS AND ACCESSORIES THEREOF",
+      "reserved": false
+     },
+     {
+      "chapter": "94",
+      "title": "Furniture; bedding, mattresses, mattress supports, cushions and similar stuffed furnishings; luminaires and lighting fittings, not elsewhere specified or included; illuminated signs, illuminated name-plates and the like; prefabricated buildings",
+      "section": "XX",
+      "section_title": "MISCELLANEOUS MANUFACTURED ARTICLES",
+      "reserved": false
+     },
+     {
+      "chapter": "95",
+      "title": "Toys, games and sports requisites; parts and accessories thereof",
+      "section": "XX",
+      "section_title": "MISCELLANEOUS MANUFACTURED ARTICLES",
+      "reserved": false
+     },
+     {
+      "chapter": "96",
+      "title": "Miscellaneous manufactured articles",
+      "section": "XX",
+      "section_title": "MISCELLANEOUS MANUFACTURED ARTICLES",
+      "reserved": false
+     },
+     {
+      "chapter": "97",
+      "title": "Works of art, collectors' pieces and antiques",
+      "section": "XXI",
+      "section_title": "WORKS OF ART, COLLECTORS' PIECES AND ANTIQUES",
+      "reserved": false
+     }
+    ]
+   },
+   "processing_ms": 0.016
+  }
+ },
+ "GET /v1/customs/hs-chapter?code=98": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": {
+    "code": "HS_CHAPTER_NOT_FOUND",
+    "message": "Chapters 98 and 99 are reserved for national use by HS contracting parties and are not part of the international HS."
+   },
+   "processing_ms": 0.023
+  }
+ },
+ "GET /v1/incoterms?code=DAP": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "version": "Incoterms 2020 (ICC)",
+    "code": "DAP",
+    "name": "Delivered at Place",
+    "mode": "any",
+    "risk_transfer": "When the goods are placed at the buyer's disposal on the arriving means of transport, ready for unloading, at the named place of destination.",
+    "export_clearance": "seller",
+    "import_clearance": "buyer",
+    "seller_obligations": "Arrange and pay carriage to the named place, carry out export clearance, and place the goods at the buyer's disposal ready for unloading.",
+    "buyer_obligations": "Unload the goods, carry out import clearance and pay import duties and taxes.",
+    "main_carriage_paid_by": "seller",
+    "insurance": "No obligation on either party."
+   },
+   "processing_ms": 0.162
+  }
+ },
+ "GET /v1/incoterms": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "version": "Incoterms 2020 (ICC)",
+    "count": 11,
+    "rules": [
+     {
+      "code": "EXW",
+      "name": "Ex Works",
+      "mode": "any",
+      "risk_transfer": "When the seller places the goods at the buyer's disposal at the named place (seller's premises or another named place), not loaded on the collecting vehicle.",
+      "export_clearance": "buyer",
+      "import_clearance": "buyer",
+      "seller_obligations": "Make the goods available, suitably packaged, at the named place on the agreed date. Provide commercial invoice and documents the buyer needs.",
+      "buyer_obligations": "Load and collect the goods, carry out export and import clearance, arrange and pay for all carriage, and bear all risks and costs from collection.",
+      "main_carriage_paid_by": "buyer",
+      "insurance": "No obligation on either party."
+     },
+     {
+      "code": "FCA",
+      "name": "Free Carrier",
+      "mode": "any",
+      "risk_transfer": "When the goods are delivered to the carrier or another person nominated by the buyer at the named place (loaded on the buyer's vehicle if at the seller's premises; otherwise at the seller's disposal ready for unloading).",
+      "export_clearance": "seller",
+      "import_clearance": "buyer",
+      "seller_obligations": "Deliver the goods to the buyer's nominated carrier at the named place, carry out export clearance, and provide proof of delivery.",
+      "buyer_obligations": "Contract and pay for main carriage, carry out import clearance, and bear risks from delivery to the carrier. May instruct its carrier to issue an on-board bill of lading to the seller.",
+      "main_carriage_paid_by": "buyer",
+      "insurance": "No obligation on either party."
+     },
+     {
+      "code": "CPT",
+      "name": "Carriage Paid To",
+      "mode": "any",
+      "risk_transfer": "When the goods are handed over to the first carrier contracted by the seller (not at destination).",
+      "export_clearance": "seller",
+      "import_clearance": "buyer",
+      "seller_obligations": "Contract and pay for carriage to the named place of destination, carry out export clearance, and hand the goods to the carrier.",
+      "buyer_obligations": "Bear risk from handover to the first carrier, carry out import clearance, and take delivery at destination.",
+      "main_carriage_paid_by": "seller",
+      "insurance": "No obligation on either party."
+     },
+     {
+      "code": "CIP",
+      "name": "Carriage and Insurance Paid To",
+      "mode": "any",
+      "risk_transfer": "When the goods are handed over to the first carrier contracted by the seller (not at destination).",
+      "export_clearance": "seller",
+      "import_clearance": "buyer",
+      "seller_obligations": "Same as CPT, plus obtain cargo insurance complying with Institute Cargo Clauses (A) (all-risks cover) for at least 110% of the contract value.",
+      "buyer_obligations": "Bear risk from handover to the first carrier, carry out import clearance, and claim on the insurance if needed.",
+      "main_carriage_paid_by": "seller",
+      "insurance": "Seller must insure, Institute Cargo Clauses (A) or equivalent."
+     },
+     {
+      "code": "DAP",
+      "name": "Delivered at Place",
+      "mode": "any",
+      "risk_transfer": "When the goods are placed at the buyer's disposal on the arriving means of transport, ready for unloading, at the named place of destination.",
+      "export_clearance": "seller",
+      "import_clearance": "buyer",
+      "seller_obligations": "Arrange and pay carriage to the named place, carry out export clearance, and place the goods at the buyer's disposal ready for unloading.",
+      "buyer_obligations": "Unload the goods, carry out import clearance and pay import duties and taxes.",
+      "main_carriage_paid_by": "seller",
+      "insurance": "No obligation on either party."
+     },
+     {
+      "code": "DPU",
+      "name": "Delivered at Place Unloaded",
+      "mode": "any",
+      "risk_transfer": "When the goods are unloaded from the arriving means of transport and placed at the buyer's disposal at the named place of destination.",
+      "export_clearance": "seller",
+      "import_clearance": "buyer",
+      "seller_obligations": "Arrange carriage to the named place, carry out export clearance, and unload the goods at destination. Replaced DAT in Incoterms 2020.",
+      "buyer_obligations": "Carry out import clearance and pay import duties and taxes, and take delivery of the unloaded goods.",
+      "main_carriage_paid_by": "seller",
+      "insurance": "No obligation on either party."
+     },
+     {
+      "code": "DDP",
+      "name": "Delivered Duty Paid",
+      "mode": "any",
+      "risk_transfer": "When the goods are placed at the buyer's disposal, ready for unloading, at the named place of destination, cleared for import.",
+      "export_clearance": "seller",
+      "import_clearance": "seller",
+      "seller_obligations": "Bear all costs and risks to destination, carry out export and import clearance, and pay import duties and taxes.",
+      "buyer_obligations": "Unload the goods and take delivery at the named place.",
+      "main_carriage_paid_by": "seller",
+      "insurance": "No obligation on either party."
+     },
+     {
+      "code": "FAS",
+      "name": "Free Alongside Ship",
+      "mode": "sea_inland_waterway",
+      "risk_transfer": "When the goods are placed alongside the vessel nominated by the buyer (e.g. on a quay or barge) at the named port of shipment.",
+      "export_clearance": "seller",
+      "import_clearance": "buyer",
+      "seller_obligations": "Deliver the goods alongside the vessel at the named port of shipment and carry out export clearance.",
+      "buyer_obligations": "Contract and pay for main carriage, load the vessel, carry out import clearance.",
+      "main_carriage_paid_by": "buyer",
+      "insurance": "No obligation on either party."
+     },
+     {
+      "code": "FOB",
+      "name": "Free on Board",
+      "mode": "sea_inland_waterway",
+      "risk_transfer": "When the goods are on board the vessel nominated by the buyer at the named port of shipment.",
+      "export_clearance": "seller",
+      "import_clearance": "buyer",
+      "seller_obligations": "Deliver the goods on board the vessel at the named port of shipment and carry out export clearance.",
+      "buyer_obligations": "Contract and pay for main carriage, carry out import clearance, and bear risks once goods are on board.",
+      "main_carriage_paid_by": "buyer",
+      "insurance": "No obligation on either party."
+     },
+     {
+      "code": "CFR",
+      "name": "Cost and Freight",
+      "mode": "sea_inland_waterway",
+      "risk_transfer": "When the goods are on board the vessel at the port of shipment (not at destination).",
+      "export_clearance": "seller",
+      "import_clearance": "buyer",
+      "seller_obligations": "Contract and pay freight to the named port of destination, deliver the goods on board, and carry out export clearance.",
+      "buyer_obligations": "Bear risk once goods are on board at shipment, carry out import clearance, and pay unloading costs unless included in freight.",
+      "main_carriage_paid_by": "seller",
+      "insurance": "No obligation on either party."
+     },
+     {
+      "code": "CIF",
+      "name": "Cost, Insurance and Freight",
+      "mode": "sea_inland_waterway",
+      "risk_transfer": "When the goods are on board the vessel at the port of shipment (not at destination).",
+      "export_clearance": "seller",
+      "import_clearance": "buyer",
+      "seller_obligations": "Same as CFR, plus obtain cargo insurance complying at minimum with Institute Cargo Clauses (C) for at least 110% of the contract value.",
+      "buyer_obligations": "Bear risk once goods are on board at shipment, carry out import clearance, and claim on the insurance if needed.",
+      "main_carriage_paid_by": "seller",
+      "insurance": "Seller must insure, minimum Institute Cargo Clauses (C)."
+     }
+    ]
+   },
+   "processing_ms": 0.011
+  }
+ },
+ "GET /v1/incoterms?mode=sea": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "version": "Incoterms 2020 (ICC)",
+    "count": 4,
+    "rules": [
+     {
+      "code": "FAS",
+      "name": "Free Alongside Ship",
+      "mode": "sea_inland_waterway",
+      "risk_transfer": "When the goods are placed alongside the vessel nominated by the buyer (e.g. on a quay or barge) at the named port of shipment.",
+      "export_clearance": "seller",
+      "import_clearance": "buyer",
+      "seller_obligations": "Deliver the goods alongside the vessel at the named port of shipment and carry out export clearance.",
+      "buyer_obligations": "Contract and pay for main carriage, load the vessel, carry out import clearance.",
+      "main_carriage_paid_by": "buyer",
+      "insurance": "No obligation on either party."
+     },
+     {
+      "code": "FOB",
+      "name": "Free on Board",
+      "mode": "sea_inland_waterway",
+      "risk_transfer": "When the goods are on board the vessel nominated by the buyer at the named port of shipment.",
+      "export_clearance": "seller",
+      "import_clearance": "buyer",
+      "seller_obligations": "Deliver the goods on board the vessel at the named port of shipment and carry out export clearance.",
+      "buyer_obligations": "Contract and pay for main carriage, carry out import clearance, and bear risks once goods are on board.",
+      "main_carriage_paid_by": "buyer",
+      "insurance": "No obligation on either party."
+     },
+     {
+      "code": "CFR",
+      "name": "Cost and Freight",
+      "mode": "sea_inland_waterway",
+      "risk_transfer": "When the goods are on board the vessel at the port of shipment (not at destination).",
+      "export_clearance": "seller",
+      "import_clearance": "buyer",
+      "seller_obligations": "Contract and pay freight to the named port of destination, deliver the goods on board, and carry out export clearance.",
+      "buyer_obligations": "Bear risk once goods are on board at shipment, carry out import clearance, and pay unloading costs unless included in freight.",
+      "main_carriage_paid_by": "seller",
+      "insurance": "No obligation on either party."
+     },
+     {
+      "code": "CIF",
+      "name": "Cost, Insurance and Freight",
+      "mode": "sea_inland_waterway",
+      "risk_transfer": "When the goods are on board the vessel at the port of shipment (not at destination).",
+      "export_clearance": "seller",
+      "import_clearance": "buyer",
+      "seller_obligations": "Same as CFR, plus obtain cargo insurance complying at minimum with Institute Cargo Clauses (C) for at least 110% of the contract value.",
+      "buyer_obligations": "Bear risk once goods are on board at shipment, carry out import clearance, and claim on the insurance if needed.",
+      "main_carriage_paid_by": "seller",
+      "insurance": "Seller must insure, minimum Institute Cargo Clauses (C)."
+     }
+    ]
+   },
+   "processing_ms": 0.033
+  }
+ },
+ "GET /v1/incoterms?code=DAT": {
+  "status": 404,
+  "body": {
+   "success": false,
+   "error": {
+    "code": "INCOTERM_NOT_FOUND",
+    "message": "Unknown Incoterms rule 'DAT'. DAT was replaced by DPU in Incoterms 2020."
+   },
+   "processing_ms": 0.043
+  }
+ },
+ "GET /v1/incoterms?code=FOB": {
+  "status": 200,
+  "body": {
+   "success": true,
+   "data": {
+    "version": "Incoterms 2020 (ICC)",
+    "code": "FOB",
+    "name": "Free on Board",
+    "mode": "sea_inland_waterway",
+    "risk_transfer": "When the goods are on board the vessel nominated by the buyer at the named port of shipment.",
+    "export_clearance": "seller",
+    "import_clearance": "buyer",
+    "seller_obligations": "Deliver the goods on board the vessel at the named port of shipment and carry out export clearance.",
+    "buyer_obligations": "Contract and pay for main carriage, carry out import clearance, and bear risks once goods are on board.",
+    "main_carriage_paid_by": "buyer",
+    "insurance": "No obligation on either party."
+   },
+   "processing_ms": 0.011
+  }
+ }
+}
